@@ -1,0 +1,16 @@
+{
+  "name": "prompt-gate",
+  "owner": {
+    "name": "jiojiomelo"
+  },
+  "metadata": {
+    "description": "Local prompt gate plugin. History and model keys stay on the user's computer."
+  },
+  "plugins": [
+    {
+      "name": "prompt-gate",
+      "source": "./plugins/prompt-gate",
+      "description": "Local prompt gate. Configure the model API once, then judge, ask, rewrite, and review before continuing."
+    }
+  ]
+}

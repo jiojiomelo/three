@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "prompt-gate": {
+      "command": "node",
+      "args": ["./mcp/server.mjs"],
+      "cwd": "."
+    }
+  }
+}

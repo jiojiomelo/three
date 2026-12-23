@@ -1,0 +1,13 @@
+node_modules/
+data/config.json
+data/README.md
+data/rules/
+data/templates/
+data/styles/
+data/history/*.json
+data/confirmed/*.json
+data/confirmed/*.md
+!data/history/.gitkeep
+!data/confirmed/.gitkeep
+*.log
+.DS_Store
