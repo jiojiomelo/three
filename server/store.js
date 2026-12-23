@@ -3,11 +3,17 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(
+  process.env.PROMPT_GATE_HOME || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."),
+);
 const DEFAULTS = path.join(ROOT, "defaults");
 
 export function dataDir() {
-  return path.resolve(process.env.PROMPT_GATE_DATA || path.join(ROOT, "data"));
+  if (process.env.PROMPT_GATE_DATA) return path.resolve(process.env.PROMPT_GATE_DATA);
+  if (process.env.PROMPT_GATE_HOME) {
+    return path.join(os.homedir(), ".config", "prompt-gate", "data");
+  }
+  return path.join(ROOT, "data");
 }
 
 export function secretsPath() {

@@ -1,0 +1,10 @@
+{
+  "name": "prompt-gate-local",
+  "plugins": [
+    {
+      "name": "prompt-gate",
+      "source": "./plugins/prompt-gate",
+      "description": "Local prompt gate plugin. Not published to a public marketplace."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prompt-gate",
+  "version": "0.2.0",
+  "description": "Local prompt gate: judge, ask, rewrite, review, then continue. History and config stay on this computer.",
+  "author": { "name": "jiojiomelo" },
+  "repository": "https://github.com/jiojiomelo/three",
+  "license": "UNLICENSED",
+  "keywords": ["prompt", "skill", "mcp"]
+}

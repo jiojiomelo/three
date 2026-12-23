@@ -8,6 +8,7 @@
     "start": "node server/index.js",
     "gate": "node skills/prompt-gate/run.mjs",
     "skill:install": "node skills/prompt-gate/install.mjs",
+    "plugin:install": "node scripts/install-plugin.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "engines": {

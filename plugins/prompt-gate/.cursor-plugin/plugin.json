@@ -1,0 +1,6 @@
+{
+  "name": "prompt-gate",
+  "description": "Local prompt gate for Cursor. Configure the model API once, then judge, ask, rewrite, and review before continuing.",
+  "version": "0.2.0",
+  "author": { "name": "jiojiomelo" }
+}
