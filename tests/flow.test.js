@@ -116,6 +116,23 @@ test("judge flow with mock model: vague asks, clear passes, confirm saves", asyn
   assert.equal(vague.status, "ask");
   assert.ok(vague.questions.length > 0 && vague.questions.length <= 3);
 
+  const answered = await fetch("http://127.0.0.1:3790/api/judge", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      prompt: "帮我写点东西",
+      answers: {
+        "这段提示词要完成什么具体任务？": "写邮件",
+        "结果给谁用，或用在哪个工具里？": "Cursor",
+        "有没有必须遵守的长度、语气或格式？": "没有额外要求",
+      },
+    }),
+  }).then((res) => res.json());
+  assert.equal(answered.rewritten, true);
+  assert.notEqual(answered.result, "帮我写点东西");
+  assert.equal(answered.reviewPassed, true);
+  assert.match(answered.result, /写邮件/);
+
   const clearPrompt =
     "写一封礼貌的邮件，提醒同事在周五 17:00 前发送周报，全文不超过 100 字。";
   const clear = await fetch("http://127.0.0.1:3790/api/judge", {
@@ -126,6 +143,23 @@ test("judge flow with mock model: vague asks, clear passes, confirm saves", asyn
   assert.equal(clear.status, "pass");
   assert.equal(clear.rewritten, false);
   assert.equal(clear.result, clearPrompt);
+  assert.equal(clear.reviewPassed, true);
+
+  const gateAsk = await fetch("http://127.0.0.1:3790/api/gate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: "帮我写一本小说", saveHistory: false }),
+  }).then((res) => res.json());
+  assert.equal(gateAsk.status, "ask");
+  assert.equal(gateAsk.confirmedPrompt, "");
+
+  const gateReady = await fetch("http://127.0.0.1:3790/api/gate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: clearPrompt, saveHistory: false }),
+  }).then((res) => res.json());
+  assert.equal(gateReady.status, "ready");
+  assert.equal(gateReady.confirmedPrompt, clearPrompt);
 
   const before = await fetch("http://127.0.0.1:3790/api/state").then((res) => res.json());
   assert.equal(before.history.length, 0);

@@ -319,8 +319,12 @@ async function runJudge(answers = {}) {
       return;
     }
     showResult(result);
-    if (result.status === "pass" && !result.needsConfirm) {
-      setStatus("提示词已清楚，已放行，没有改写。");
+    if (result.review && result.review.passed === false) {
+      setStatus(`复核未通过：${result.review.reason || "请保留原文或重新追问。"}`);
+    } else if (result.status === "pass" && !result.needsConfirm) {
+      setStatus("提示词已清楚，已放行，没有改写。复核已通过。");
+    } else if (result.rewritten) {
+      setStatus("已按回答或判断改写，复核通过。请确认结果。确认后才会保存历史。");
     } else {
       setStatus("请确认结果。确认后才会保存历史。");
     }

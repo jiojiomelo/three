@@ -23,6 +23,7 @@ test("portable folder contains rules, templates, styles, history, confirmed", ()
   assert.equal(templates.length, 33);
   assert.equal(templates.some((item) => item.id === "professional" && item.content.includes("精准")), true);
   assert.equal(templates.some((item) => item.name === "电影感单镜头"), true);
+  assert.equal(fs.existsSync(path.join(dir, "rules", "review.md")), true);
 });
 
 test("secrets stay outside the portable folder", () => {

@@ -20,7 +20,12 @@ function extractPrompt(user) {
 }
 
 function extractAnswers(user) {
-  const match = user.match(/用户已回答的追问：\n([\s\S]*)$/);
+  const match = user.match(/用户已回答的追问：\n([\s\S]*?)(?:\n已理解的意图：|\n关卡结果：|$)/);
+  return (match ? match[1] : "").trim();
+}
+
+function extractResult(user) {
+  const match = user.match(/关卡结果：\n([\s\S]*)$/);
   return (match ? match[1] : "").trim();
 }
 
@@ -62,6 +67,24 @@ function rewrite(prompt, answers) {
   return `请完成以下任务，不要补充未给出的事实。\n\n${prompt}${extra}`;
 }
 
+function review(prompt, answers, result) {
+  const answered = answers && answers !== "（无）";
+  const unchanged = result === prompt;
+  const answersUsed = !answered || (!unchanged && answers.split("\n").some((line) => {
+    const value = line.split(":").slice(1).join(":").trim();
+    return value && result.includes(value);
+  }));
+  const passed = answersUsed && !(unchanged && answered);
+  return {
+    passed,
+    intentPreserved: true,
+    noInventedFacts: true,
+    clearPromptUnchanged: answered ? true : unchanged || !isClear(prompt),
+    answersUsed,
+    reason: passed ? "复核通过" : "回答后仍返回了原文",
+  };
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && (req.url === "/health" || req.url === "/v1/health")) {
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -80,9 +103,12 @@ const server = http.createServer(async (req, res) => {
   const system = systemText(body.messages);
   const prompt = extractPrompt(user);
   const answers = extractAnswers(user);
-  const content = system.includes("改写规则")
-    ? rewrite(prompt, answers)
-    : JSON.stringify(judge(prompt, answers));
+  const result = extractResult(user);
+  const content = system.includes("复核规则")
+    ? JSON.stringify(review(prompt, answers, result))
+    : system.includes("改写规则")
+      ? rewrite(prompt, answers)
+      : JSON.stringify(judge(prompt, answers));
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(
     JSON.stringify({

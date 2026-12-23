@@ -2,7 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { judgePrompt, rewritePrompt } from "./flow.js";
+import { judgePrompt, rewritePrompt, runGate } from "./flow.js";
 import { testModelConnection } from "./llm.js";
 import {
   connectionReady,
@@ -195,6 +195,26 @@ async function handleApi(req, res, url) {
     const body = await readBody(req);
     const saved = saveStyle(body);
     return send(res, 200, { style: saved, state: statePayload() });
+  }
+  if (req.method === "POST" && url.pathname === "/api/gate") {
+    try {
+      const body = await readBody(req);
+      const result = await runGate({
+        prompt: body.prompt,
+        doNotChange: Boolean(body.doNotChange),
+        answers: body.answers || {},
+        saveHistory: body.saveHistory !== false,
+      });
+      return send(res, 200, result);
+    } catch (error) {
+      const status = error.code === "NEED_MODEL" ? 409 : 400;
+      return send(res, status, {
+        status: error.code === "NEED_MODEL" ? "need_model" : "error",
+        error: error.message,
+        code: error.code || "GATE_FAILED",
+        confirmedPrompt: "",
+      });
+    }
   }
   if (req.method === "POST" && url.pathname === "/api/judge") {
     try {

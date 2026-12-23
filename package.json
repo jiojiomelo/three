@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
+    "gate": "node scripts/gate.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "engines": {
