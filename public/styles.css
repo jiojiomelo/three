@@ -148,6 +148,16 @@ dialog::backdrop { background: rgba(15, 23, 42, 0.35); }
 }
 .question { display: grid; gap: 8px; margin: 12px 0; }
 code { word-break: break-all; }
+.template-view {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 60vh;
+  overflow: auto;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
 @media (max-width: 720px) {
   .topbar { flex-direction: column; align-items: stretch; }
 }

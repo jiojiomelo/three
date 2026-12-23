@@ -52,6 +52,26 @@ function copyDirFiles(fromDir, toDir) {
   }
 }
 
+function syncBuiltinTemplates() {
+  const fromDir = path.join(DEFAULTS, "templates");
+  const toDir = path.join(dataDir(), "templates");
+  ensureDir(toDir);
+  if (!fs.existsSync(fromDir)) return;
+  for (const name of fs.readdirSync(fromDir)) {
+    if (!name.endsWith(".json")) continue;
+    const src = path.join(fromDir, name);
+    const dest = path.join(toDir, name);
+    const incoming = readJson(src, null);
+    if (!incoming) continue;
+    if (!fs.existsSync(dest)) {
+      fs.copyFileSync(src, dest);
+      continue;
+    }
+    const existing = readJson(dest, null);
+    if (!existing || existing.builtin) fs.copyFileSync(src, dest);
+  }
+}
+
 export function ensurePortableFolder() {
   const dir = dataDir();
   ensureDir(dir);
@@ -62,7 +82,7 @@ export function ensurePortableFolder() {
   ensureDir(path.join(dir, "confirmed"));
   copyIfMissing(path.join(DEFAULTS, "config.json"), path.join(dir, "config.json"));
   copyDirFiles(path.join(DEFAULTS, "rules"), path.join(dir, "rules"));
-  copyDirFiles(path.join(DEFAULTS, "templates"), path.join(dir, "templates"));
+  syncBuiltinTemplates();
   copyDirFiles(path.join(DEFAULTS, "styles"), path.join(dir, "styles"));
   const readme = path.join(dir, "README.md");
   if (!fs.existsSync(readme)) {
@@ -138,7 +158,11 @@ function listJsonDir(dir) {
     .filter((name) => name.endsWith(".json"))
     .map((name) => readJson(path.join(dir, name), null))
     .filter(Boolean)
-    .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id), "zh"));
+    .sort((a, b) => {
+      const left = `${a.category || ""}/${a.group || ""}/${a.name || a.id}`;
+      const right = `${b.category || ""}/${b.group || ""}/${b.name || b.id}`;
+      return left.localeCompare(right, "zh");
+    });
 }
 
 export function listTemplates() {
@@ -170,6 +194,9 @@ export function saveTemplate(template) {
     id,
     name: String(template.name || "未命名模板").trim(),
     description: String(template.description || "").trim(),
+    category: String(template.category || "自定义").trim(),
+    group: String(template.group || "自定义").trim(),
+    format: String(template.format || "").trim(),
     builtin: Boolean(template.builtin),
     content: String(template.content || ""),
   };

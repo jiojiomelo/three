@@ -59,11 +59,32 @@ function fillSelect(select, items, selectedId, emptyLabel) {
     select.append(option);
     return;
   }
-  for (const item of items) {
-    const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = item.name;
-    select.append(option);
+  const grouped = items.some((item) => item.category || item.group);
+  if (grouped) {
+    const groups = new Map();
+    for (const item of items) {
+      const label = [item.category, item.group].filter(Boolean).join(" / ") || "自定义";
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(item);
+    }
+    for (const [label, groupItems] of groups) {
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = label;
+      for (const item of groupItems) {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name;
+        optgroup.append(option);
+      }
+      select.append(optgroup);
+    }
+  } else {
+    for (const item of items) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.name;
+      select.append(option);
+    }
   }
   if (selectedId) select.value = selectedId;
 }
@@ -115,8 +136,10 @@ function renderTemplates() {
     .map(
       (item) => `<article class="item">
         <strong>${escapeHtml(item.name)}</strong>
+        <p class="muted">${escapeHtml([item.category, item.group].filter(Boolean).join(" / "))}</p>
         <p class="muted">${escapeHtml(item.description || "")}</p>
         <button type="button" data-use-template="${item.id}">使用</button>
+        <button type="button" data-view-template="${item.id}">查看</button>
       </article>`,
     )
     .join("");
@@ -443,6 +466,17 @@ document.body.addEventListener("click", async (event) => {
   if (useTemplate) {
     els.templateSelect.value = useTemplate.dataset.useTemplate;
     await saveSelection();
+  }
+  const viewTemplate = event.target.closest("[data-view-template]");
+  if (viewTemplate) {
+    const item = (state.data.templates || []).find((template) => template.id === viewTemplate.dataset.viewTemplate);
+    if (!item) return;
+    document.getElementById("templateViewTitle").textContent = item.name;
+    document.getElementById("templateViewMeta").textContent = [item.category, item.group, item.format]
+      .filter(Boolean)
+      .join(" / ");
+    document.getElementById("templateViewContent").textContent = item.content || "";
+    document.getElementById("templateViewDialog").showModal();
   }
 });
 

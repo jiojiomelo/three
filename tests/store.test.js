@@ -19,6 +19,10 @@ test("portable folder contains rules, templates, styles, history, confirmed", ()
   const status = store.folderStatus();
   assert.equal(status.exists, true);
   assert.equal(status.dataPath, dir);
+  const templates = store.listTemplates();
+  assert.equal(templates.length, 33);
+  assert.equal(templates.some((item) => item.id === "professional" && item.content.includes("精准")), true);
+  assert.equal(templates.some((item) => item.name === "电影感单镜头"), true);
 });
 
 test("secrets stay outside the portable folder", () => {

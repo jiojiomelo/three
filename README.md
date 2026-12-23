@@ -29,7 +29,7 @@ PROMPT_GATE_DATA=/path/to/data npm start
 目录内容：
 
 - `rules/`：判断、追问、改写规则
-- `templates/`：优化模板
+- `templates/`：优化模板。内置 33 个中文模板，文本来自提示词优化器模板管理的查看内容；仍可在模板设置里新增自己的模板
 - `styles/`：风格（和模板分开）
 - `history/`：确认后才写入的历史
 - `confirmed/`：确认后的提示词

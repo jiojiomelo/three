@@ -132,7 +132,7 @@
         <h3>模板设置</h3>
         <button value="close">关闭</button>
       </form>
-      <p class="muted">模板决定怎么改写。风格是另一项控制，不在这里混用。</p>
+      <p class="muted">模板决定怎么改写。风格是另一项控制，不在这里混用。内置模板来自提示词优化器的中文查看文本，可选用，也可继续新增自己的模板。</p>
       <div id="templateList" class="stack"></div>
       <form id="templateForm" class="stack">
         <label>模板名称 <input name="name" required /></label>
@@ -140,6 +140,15 @@
         <label>模板内容 <textarea name="content" rows="6" required></textarea></label>
         <button type="submit" class="primary">保存模板</button>
       </form>
+    </dialog>
+
+    <dialog id="templateViewDialog">
+      <form method="dialog" class="dialog-head">
+        <h3 id="templateViewTitle">查看模板</h3>
+        <button value="close">关闭</button>
+      </form>
+      <p id="templateViewMeta" class="muted"></p>
+      <pre id="templateViewContent" class="template-view"></pre>
     </dialog>
 
     <dialog id="folderDialog">
