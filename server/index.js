@@ -3,6 +3,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { judgePrompt, rewritePrompt } from "./flow.js";
+import { testModelConnection } from "./llm.js";
 import {
   connectionReady,
   ensurePortableFolder,
@@ -79,7 +80,7 @@ function statePayload() {
     history: listHistory(),
     folder,
     modelReady: Boolean(selected && connectionReady(selected, secrets)),
-    needModelMessage: "需要配置模型后才能判断、追问和改写。窗口可以继续打开，工具不会内置密钥。",
+    needModelMessage: "需要配置模型后才能判断、追问和改写。请打开「模型连接」，添加接口后点「测试模型」。窗口可以继续打开，工具不会内置密钥。",
   };
 }
 
@@ -123,6 +124,51 @@ async function handleApi(req, res, url) {
     saveSecrets(secrets);
     saveConfig(config);
     return send(res, 200, statePayload());
+  }
+  if (req.method === "POST" && url.pathname === "/api/connections/test") {
+    const body = await readBody(req);
+    const config = loadConfig();
+    const secrets = loadSecrets();
+    const saved = (config.connections || []).find((item) => item.id === body.id);
+    const connection = {
+      id: body.id || saved?.id || "",
+      name: String(body.name || saved?.name || "未命名连接").trim(),
+      baseUrl: String(body.baseUrl || saved?.baseUrl || "").trim().replace(/\/+$/, ""),
+      model: String(body.model || saved?.model || "").trim(),
+      requiresKey: body.requiresKey ?? saved?.requiresKey ?? true,
+    };
+    if (!connection.baseUrl || !connection.model) {
+      return send(res, 400, { ok: false, error: "请填写接口地址和模型名" });
+    }
+    const apiKey = String(body.apiKey || secrets.keys[connection.id] || "");
+    const local = ["127.0.0.1", "localhost", "::1"].some((host) => {
+      try {
+        return new URL(connection.baseUrl).hostname === host;
+      } catch {
+        return false;
+      }
+    });
+    if (connection.requiresKey !== false && !apiKey && !local) {
+      return send(res, 400, { ok: false, error: "请先填写 API 密钥，或勾选本地模型不需要密钥" });
+    }
+    try {
+      const reply = await testModelConnection(connection, apiKey);
+      const shortReply = reply.replace(/\s+/g, " ").trim();
+      const message =
+        shortReply && shortReply.length <= 40 && !shortReply.startsWith("{")
+          ? `测试成功：模型已响应。回复：${shortReply}`
+          : "测试成功：模型已响应。";
+      return send(res, 200, {
+        ok: true,
+        message,
+        reply,
+      });
+    } catch (error) {
+      const message = error.name === "TimeoutError" || error.name === "AbortError"
+        ? "测试失败：模型在 30 秒内没有响应"
+        : `测试失败：${error.message}`;
+      return send(res, 200, { ok: false, error: message });
+    }
   }
   if (req.method === "DELETE" && url.pathname.startsWith("/api/connections/")) {
     const id = decodeURIComponent(url.pathname.slice("/api/connections/".length));
@@ -226,6 +272,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   const folder = folderStatus();
   console.log(`提示词关卡已启动：http://${HOST}:${PORT}`);
+  console.log("请用浏览器打开上面的地址，然后在「模型连接」里添加并测试模型。");
   console.log(`数据文件夹：${folder.dataPath}`);
   console.log(`密钥文件：${folder.secretsPath}`);
 });

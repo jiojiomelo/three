@@ -58,6 +58,32 @@ test("judge flow with mock model: vague asks, clear passes, confirm saves", asyn
   });
   assert.equal(blocked.status, 409);
 
+  const draftTest = await fetch("http://127.0.0.1:3790/api/connections/test", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "本地测试模型",
+      baseUrl: "http://127.0.0.1:3791/v1",
+      model: "mock",
+      requiresKey: false,
+    }),
+  }).then((res) => res.json());
+  assert.equal(draftTest.ok, true);
+  assert.match(draftTest.message, /测试成功/);
+  assert.match(draftTest.message, /模型已响应/);
+
+  const badTest = await fetch("http://127.0.0.1:3790/api/connections/test", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      baseUrl: "http://127.0.0.1:3799/v1",
+      model: "missing",
+      requiresKey: false,
+    }),
+  }).then((res) => res.json());
+  assert.equal(badTest.ok, false);
+  assert.match(badTest.error, /测试失败/);
+
   await fetch("http://127.0.0.1:3790/api/connections", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -69,6 +95,18 @@ test("judge flow with mock model: vague asks, clear passes, confirm saves", asyn
       requiresKey: false,
     }),
   });
+
+  const saved = await fetch("http://127.0.0.1:3790/api/state").then((res) => res.json());
+  const savedTest = await fetch("http://127.0.0.1:3790/api/connections/test", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: saved.config.selectedConnectionId }),
+  }).then((res) => res.json());
+  assert.equal(savedTest.ok, true);
+
+  const configText = fs.readFileSync(path.join(env.PROMPT_GATE_DATA, "config.json"), "utf8");
+  assert.equal(configText.includes("local-mock"), false);
+  assert.equal(configText.includes("apiKey"), false);
 
   const vague = await fetch("http://127.0.0.1:3790/api/judge", {
     method: "POST",

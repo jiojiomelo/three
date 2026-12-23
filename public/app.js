@@ -8,6 +8,9 @@ const els = {
   templateSelect: document.getElementById("templateSelect"),
   statusLine: document.getElementById("statusLine"),
   modelBanner: document.getElementById("modelBanner"),
+  modelBannerText: document.getElementById("modelBannerText"),
+  modelTestResult: document.getElementById("modelTestResult"),
+  connectionTestResult: document.getElementById("connectionTestResult"),
   askCard: document.getElementById("askCard"),
   askIntent: document.getElementById("askIntent"),
   questionList: document.getElementById("questionList"),
@@ -91,10 +94,32 @@ function fillSelect(select, items, selectedId, emptyLabel) {
 
 function renderBanner() {
   if (!state.data.modelReady) {
-    els.modelBanner.textContent = state.data.needModelMessage;
+    els.modelBannerText.textContent = state.data.needModelMessage;
     els.modelBanner.classList.remove("hidden");
   } else {
     els.modelBanner.classList.add("hidden");
+  }
+}
+
+function showTestResult(target, ok, text) {
+  target.textContent = text;
+  target.classList.toggle("ok", Boolean(ok));
+  target.classList.toggle("bad", !ok);
+}
+
+async function testConnection(payload, target) {
+  showTestResult(target, true, "正在测试模型…");
+  target.classList.remove("ok", "bad");
+  try {
+    const result = await api("/api/connections/test", {
+      method: "POST",
+      body: payload,
+    });
+    showTestResult(target, result.ok, result.ok ? result.message : result.error);
+    return result;
+  } catch (error) {
+    showTestResult(target, false, error.message);
+    return { ok: false, error: error.message };
   }
 }
 
@@ -123,6 +148,7 @@ function renderConnections() {
             <p class="muted">${escapeHtml(item.model)} · ${escapeHtml(item.baseUrl)}</p>
             <p class="muted">${item.ready ? "可用" : "缺少密钥"}</p>
             <button type="button" data-select-conn="${item.id}">选用</button>
+            <button type="button" data-test-conn="${item.id}">测试模型</button>
             <button type="button" data-delete-conn="${item.id}">删除</button>
           </article>`,
         )
@@ -411,6 +437,29 @@ document.getElementById("copyDataPath").addEventListener("click", async () => {
   await navigator.clipboard.writeText(state.data.folder.dataPath);
 });
 
+document.getElementById("testSelectedModel").addEventListener("click", async () => {
+  if (!els.modelSelect.value) {
+    showTestResult(els.modelTestResult, false, "请先选择或添加一个模型连接。");
+    return;
+  }
+  await testConnection({ id: els.modelSelect.value }, els.modelTestResult);
+});
+
+document.getElementById("testDraftConnection").addEventListener("click", async () => {
+  const form = document.getElementById("connectionForm");
+  const data = new FormData(form);
+  await testConnection(
+    {
+      name: data.get("name"),
+      baseUrl: data.get("baseUrl"),
+      model: data.get("model"),
+      apiKey: data.get("apiKey"),
+      requiresKey: !data.get("localNoKey"),
+    },
+    els.connectionTestResult,
+  );
+});
+
 document.getElementById("connectionForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new FormData(event.target);
@@ -426,6 +475,7 @@ document.getElementById("connectionForm").addEventListener("submit", async (even
   });
   event.target.reset();
   await refresh();
+  await testConnection({ id: state.data.config.selectedConnectionId }, els.connectionTestResult);
 });
 
 document.getElementById("templateForm").addEventListener("submit", async (event) => {
@@ -454,6 +504,11 @@ document.body.addEventListener("click", async (event) => {
   if (selectConn) {
     els.modelSelect.value = selectConn.dataset.selectConn;
     await saveSelection();
+    return;
+  }
+  const testConn = event.target.closest("[data-test-conn]");
+  if (testConn) {
+    await testConnection({ id: testConn.dataset.testConn }, els.connectionTestResult);
     return;
   }
   const deleteConn = event.target.closest("[data-delete-conn]");

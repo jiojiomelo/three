@@ -7,6 +7,7 @@ export async function chatCompletion(connection, apiKey, messages) {
   const response = await fetch(url, {
     method: "POST",
     headers,
+    signal: AbortSignal.timeout(30000),
     body: JSON.stringify({
       model: connection.model,
       temperature: 0.2,
@@ -30,6 +31,16 @@ export async function chatCompletion(connection, apiKey, messages) {
     throw new Error("模型没有返回文本结果");
   }
   return content.trim();
+}
+
+export async function testModelConnection(connection, apiKey) {
+  const reply = await chatCompletion(connection, apiKey, [
+    {
+      role: "user",
+      content: "这是一次连接测试。请只回复：ok",
+    },
+  ]);
+  return reply;
 }
 
 export function extractJson(text) {

@@ -23,7 +23,10 @@
       </nav>
     </header>
 
-    <div id="modelBanner" class="banner hidden"></div>
+    <div id="modelBanner" class="banner hidden">
+      <span id="modelBannerText"></span>
+      <button type="button" data-open="models">去配置模型</button>
+    </div>
 
     <main class="layout">
       <section class="card">
@@ -54,7 +57,9 @@
             <select id="templateSelect"></select>
           </label>
           <button type="button" id="openTemplateSettings" class="ghost">模板设置</button>
+          <button type="button" id="testSelectedModel">测试模型</button>
         </div>
+        <p id="modelTestResult" class="status"></p>
         <p id="statusLine" class="status">等待输入。输入停顿后会自动判断。</p>
       </section>
 
@@ -115,15 +120,19 @@
         <h3>模型连接</h3>
         <button value="close">关闭</button>
       </form>
-      <p class="muted">密钥单独保存，不会写入可带走的数据文件夹。</p>
+      <p class="muted">密钥单独保存，不会写入可带走的数据文件夹。保存前后都可以点「测试模型」，确认接口真的能返回结果。</p>
       <div id="connectionList" class="stack"></div>
+      <p id="connectionTestResult" class="status"></p>
       <form id="connectionForm" class="stack form-grid">
         <label>名称 <input name="name" required placeholder="例如 DeepSeek" /></label>
         <label>接口地址 <input name="baseUrl" required placeholder="https://api.deepseek.com/v1" /></label>
         <label>模型名 <input name="model" required placeholder="deepseek-chat" /></label>
         <label>API 密钥 <input name="apiKey" type="password" placeholder="本地模型可留空" /></label>
         <label class="check"><input name="localNoKey" type="checkbox" /> 本地模型，不需要密钥</label>
-        <button type="submit" class="primary">保存连接</button>
+        <div class="row-actions">
+          <button type="button" id="testDraftConnection">测试模型</button>
+          <button type="submit" class="primary">保存连接</button>
+        </div>
       </form>
     </dialog>
 
