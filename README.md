@@ -2,7 +2,7 @@
 
 本地提示词关卡：判断、追问、改写、复核，通过后再让 Cursor 或 ChatGPT 继续。没有本产品账号，也不做账号同步。历史和配置留在这台电脑。
 
-本仓库是单独实现，不基于、也不修改 [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer)。
+本仓库是单独实现，不基于、也不修改 [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer)。许可证是 MIT，见 `LICENSE`。
 
 安装方式按 2026-12-23 的官方格式：Cursor 使用 Skill / Plugin；ChatGPT 使用当前 Plugins 模型（skills + 本地 MCP）。Custom GPTs 已退役，不再作为安装方式。
 

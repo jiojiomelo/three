@@ -6,6 +6,7 @@
   "author": { "name": "jiojiomelo" },
   "homepage": "https://github.com/jiojiomelo/three",
   "repository": "https://github.com/jiojiomelo/three",
+  "license": "MIT",
   "keywords": ["prompt", "mcp", "local"],
   "mcpServers": "./mcp.cursor.json"
 }
