@@ -1,0 +1,14 @@
+{
+  "name": "prompt-gate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "可带走的提示词关卡：判断、追问、改写，确认后复制给其他 AI 使用",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

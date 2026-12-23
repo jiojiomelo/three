@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>提示词关卡</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">关</span>
+        <div>
+          <strong>提示词关卡</strong>
+          <p>判断、追问、改写，确认后复制给其他 AI</p>
+        </div>
+      </div>
+      <nav class="top-actions">
+        <button type="button" data-open="history">历史</button>
+        <button type="button" data-open="models">模型连接</button>
+        <button type="button" data-open="templates">模板设置</button>
+        <button type="button" data-open="folder">数据文件夹</button>
+      </nav>
+    </header>
+
+    <div id="modelBanner" class="banner hidden"></div>
+
+    <main class="layout">
+      <section class="card">
+        <div class="card-head">
+          <h2>原始提示词</h2>
+          <span id="charCount" class="muted">0</span>
+        </div>
+        <textarea
+          id="originalPrompt"
+          rows="8"
+          placeholder="输入要交给 AI 的任务。例如：写一封礼貌的邮件，提醒同事在周五 17:00 前发送周报，全文不超过 100 字……"
+        ></textarea>
+        <label class="check">
+          <input id="doNotChange" type="checkbox" />
+          不要改这条提示词
+        </label>
+        <div class="controls">
+          <label>
+            优化模型
+            <select id="modelSelect"></select>
+          </label>
+          <label>
+            风格
+            <select id="styleSelect"></select>
+          </label>
+          <label>
+            优化模板
+            <select id="templateSelect"></select>
+          </label>
+          <button type="button" id="openTemplateSettings" class="ghost">模板设置</button>
+        </div>
+        <p id="statusLine" class="status">等待输入。输入停顿后会自动判断。</p>
+      </section>
+
+      <section id="askCard" class="card hidden">
+        <div class="card-head">
+          <h2>需要补充的信息</h2>
+          <span class="muted">最多 3 个问题，不会编造缺失事实</span>
+        </div>
+        <p id="askIntent" class="muted"></p>
+        <div id="questionList"></div>
+        <div class="row-actions">
+          <button type="button" id="submitAnswers" class="primary">提交回答并继续</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>优化结果</h2>
+          <div class="head-actions">
+            <button type="button" id="copyResult" disabled>复制</button>
+          </div>
+        </div>
+        <textarea
+          id="resultPrompt"
+          rows="12"
+          readonly
+          placeholder="放行或改写后的提示词会显示在这里。确认后才能复制到 Cursor、GPT 或其他 AI。"
+        ></textarea>
+        <div id="confirmBar" class="confirm hidden">
+          <p id="confirmHint">请确认结果。只有确认后才会写入历史。</p>
+          <div class="row-actions">
+            <button type="button" id="acceptBtn" class="primary">接受</button>
+            <button type="button" id="editAcceptBtn">编辑后接受</button>
+            <button type="button" id="askAgainBtn">再问一次</button>
+            <button type="button" id="keepOriginalBtn">保留原文</button>
+          </div>
+        </div>
+        <div id="passBar" class="confirm hidden">
+          <p>这条提示词已放行，没有改写。确认使用后写入历史，然后即可复制。</p>
+          <div class="row-actions">
+            <button type="button" id="passAcceptBtn" class="primary">确认使用</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="historyDialog">
+      <form method="dialog" class="dialog-head">
+        <h3>历史</h3>
+        <button value="close">关闭</button>
+      </form>
+      <p class="muted">只有确认后的提示词会保存在数据文件夹的 history/ 和 confirmed/ 中。</p>
+      <div id="historyList" class="stack"></div>
+    </dialog>
+
+    <dialog id="modelsDialog">
+      <form method="dialog" class="dialog-head">
+        <h3>模型连接</h3>
+        <button value="close">关闭</button>
+      </form>
+      <p class="muted">密钥单独保存，不会写入可带走的数据文件夹。</p>
+      <div id="connectionList" class="stack"></div>
+      <form id="connectionForm" class="stack form-grid">
+        <label>名称 <input name="name" required placeholder="例如 DeepSeek" /></label>
+        <label>接口地址 <input name="baseUrl" required placeholder="https://api.deepseek.com/v1" /></label>
+        <label>模型名 <input name="model" required placeholder="deepseek-chat" /></label>
+        <label>API 密钥 <input name="apiKey" type="password" placeholder="本地模型可留空" /></label>
+        <label class="check"><input name="localNoKey" type="checkbox" /> 本地模型，不需要密钥</label>
+        <button type="submit" class="primary">保存连接</button>
+      </form>
+    </dialog>
+
+    <dialog id="templatesDialog">
+      <form method="dialog" class="dialog-head">
+        <h3>模板设置</h3>
+        <button value="close">关闭</button>
+      </form>
+      <p class="muted">模板决定怎么改写。风格是另一项控制，不在这里混用。</p>
+      <div id="templateList" class="stack"></div>
+      <form id="templateForm" class="stack">
+        <label>模板名称 <input name="name" required /></label>
+        <label>说明 <input name="description" /></label>
+        <label>模板内容 <textarea name="content" rows="6" required></textarea></label>
+        <button type="submit" class="primary">保存模板</button>
+      </form>
+    </dialog>
+
+    <dialog id="folderDialog">
+      <form method="dialog" class="dialog-head">
+        <h3>数据文件夹</h3>
+        <button value="close">关闭</button>
+      </form>
+      <p>规则、模板、风格、历史和已确认提示词都在这个文件夹里，可以整份复制到另一台电脑。</p>
+      <p>路径：<code id="dataPathText"></code></p>
+      <p class="muted">密钥文件不在此文件夹：<code id="secretsPathText"></code></p>
+      <ul id="folderParts"></ul>
+      <button type="button" id="copyDataPath" class="primary">复制数据文件夹路径</button>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

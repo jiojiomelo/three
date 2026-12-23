@@ -1,0 +1,7 @@
+{
+  "id": "professional",
+  "name": "专业优化",
+  "description": "把任务、约束和验收标准写清楚，便于其他 AI 直接执行。",
+  "builtin": true,
+  "content": "按专业方式改写用户提示词：\n- 先写清任务目标\n- 再列出已知约束和验收标准\n- 未知信息保持未知，不要补全\n- 输出应能直接复制给 Cursor、GPT 或其他 AI 使用"
+}
