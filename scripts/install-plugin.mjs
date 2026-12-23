@@ -44,8 +44,11 @@ async function downloadRepo() {
 function assemblePlugin(repo, target) {
   fs.rmSync(target, { recursive: true, force: true });
   copyDir(path.join(repo, "plugins", "prompt-gate"), target);
-  copyDir(path.join(repo, "server"), path.join(target, "runtime", "server"));
-  copyDir(path.join(repo, "defaults"), path.join(target, "runtime", "defaults"));
+  const runtimeServer = path.join(target, "runtime", "server", "flow.js");
+  if (!fs.existsSync(runtimeServer)) {
+    copyDir(path.join(repo, "server"), path.join(target, "runtime", "server"));
+    copyDir(path.join(repo, "defaults"), path.join(target, "runtime", "defaults"));
+  }
   const serverPath = path.join(target, "mcp", "server.mjs");
   fs.writeFileSync(
     path.join(target, "mcp.json"),
@@ -65,8 +68,24 @@ function assemblePlugin(repo, target) {
     )}\n`,
   );
   fs.writeFileSync(
+    path.join(target, "mcp.cursor.json"),
+    `${JSON.stringify(
+      {
+        mcpServers: {
+          "prompt-gate": {
+            command: "node",
+            args: [serverPath],
+            cwd: target,
+          },
+        },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  fs.writeFileSync(
     path.join(target, ".mcp.json"),
-    `${JSON.stringify({ mcpServers: { "prompt-gate": { command: "node", args: [serverPath] } } }, null, 2)}\n`,
+    `${JSON.stringify({ mcpServers: { "prompt-gate": { command: "node", args: [serverPath], cwd: target } } }, null, 2)}\n`,
   );
 }
 

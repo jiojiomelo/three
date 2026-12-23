@@ -80,7 +80,10 @@ test("plugin installer and local MCP keep the gate on this computer", async (t) 
   assert.equal(code, 0, stdout);
   const installed = JSON.parse(stdout);
   assert.equal(installed.status, "installed");
+  assert.equal(fs.existsSync(path.join(ROOT, "plugins", "prompt-gate", "runtime", "server", "flow.js")), true);
+  assert.equal(fs.existsSync(path.join(ROOT, "plugins", "prompt-gate", "README.md")), true);
   assert.equal(fs.existsSync(path.join(tmp, ".cursor", "plugins", "local", "prompt-gate", "plugin.json")), true);
+  assert.equal(fs.existsSync(path.join(tmp, ".cursor", "plugins", "local", "prompt-gate", "runtime", "server", "flow.js")), true);
   assert.equal(fs.existsSync(path.join(tmp, ".agents", "plugins", "marketplace.json")), true);
   assert.equal(fs.existsSync(path.join(tmp, ".cursor", "skills", "prompt-gate", "SKILL.md")), true);
 

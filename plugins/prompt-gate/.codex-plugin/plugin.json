@@ -1,6 +1,6 @@
 {
   "name": "prompt-gate",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local prompt gate for ChatGPT desktop and Codex. Uses a local MCP server. History stays on this computer.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"

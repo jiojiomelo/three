@@ -1,10 +1,27 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-gate",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local prompt gate: judge, ask, rewrite, review, then continue. History and config stay on this computer.",
   "author": { "name": "jiojiomelo" },
+  "homepage": "https://github.com/jiojiomelo/three",
   "repository": "https://github.com/jiojiomelo/three",
-  "license": "UNLICENSED",
-  "keywords": ["prompt", "skill", "mcp"]
+  "keywords": ["prompt", "skill", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "提示词关卡",
+        "shortDescription": "本机提示词关卡：判断、追问、改写、复核后再继续。",
+        "longDescription": "在本机运行。没有本产品登录。安装后只配置一次模型 API。历史和配置留在这台电脑。需要 ChatGPT 桌面版才能运行本地 MCP。",
+        "developerName": "jiojiomelo",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://github.com/jiojiomelo/three",
+        "defaultPrompt": [
+          "用提示词关卡检查这条任务，不清楚就先问我。",
+          "先过提示词关卡，再用确认后的提示词继续。"
+        ]
+      }
+    }
+  }
 }

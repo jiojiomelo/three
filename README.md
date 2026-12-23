@@ -29,7 +29,7 @@ node scripts/install-plugin.mjs
 - 把 ChatGPT / Codex 本地插件放到 `~/.codex/plugins/prompt-gate`
 - 写入个人插件目录 `~/.agents/plugins/marketplace.json`
 
-这不是公开发布，也不会提交到任何插件商店。
+当前还没有上架到 Cursor 市场或 ChatGPT 公共插件目录。两个上架入口都要发布者本人登录，并经过审核。在上架完成前，继续用上面的本地安装。
 
 ### Cursor
 
@@ -59,7 +59,7 @@ ChatGPT 当前官方连接方式是插件里的应用授权，不是在 ChatGPT 
 - 使用 ChatGPT 桌面版。网页和手机不能运行这个本地 MCP，也拿不到本机历史。
 - 本机要有 Node.js。
 - 第一次在本机配置你自己的模型 API。这不是 ChatGPT 账号授权，也不是我们的产品登录。
-- 我们没有把插件提交到 ChatGPT 公共目录。未发布前，只能走本地/个人插件目录。
+- 插件还没有提交到 ChatGPT 公共目录。本地 MCP 的公共上架目前只对已批准的合作方开放，并且要发布者完成身份验证。未上架前，只能走本地/个人插件目录。
 
 符合条件的 ChatGPT Business / Enterprise 等工作区如果支持 Skills 上传，也可以上传技能包；那仍然不能代替本机模型和本地历史。
 

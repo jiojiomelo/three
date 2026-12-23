@@ -1,6 +1,11 @@
 {
   "name": "prompt-gate",
-  "description": "Local prompt gate for Cursor. Configure the model API once, then judge, ask, rewrite, and review before continuing.",
-  "version": "0.2.0",
-  "author": { "name": "jiojiomelo" }
+  "displayName": "提示词关卡",
+  "description": "Local prompt gate for Cursor. Configure the model API once, then judge, ask, rewrite, and review before continuing. History stays on this computer.",
+  "version": "0.2.1",
+  "author": { "name": "jiojiomelo" },
+  "homepage": "https://github.com/jiojiomelo/three",
+  "repository": "https://github.com/jiojiomelo/three",
+  "keywords": ["prompt", "mcp", "local"],
+  "mcpServers": "./mcp.cursor.json"
 }
